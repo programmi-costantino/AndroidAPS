@@ -20,8 +20,20 @@ fun NSCarbs.toCarbs(): CA =
         ids = IDs(nightscoutId = identifier, pumpId = pumpId, pumpType = PumpType.fromString(pumpType), pumpSerial = pumpSerial, endId = endId)
     )
 
+/**
+ * Value of the `device` field for carbs sent to Nightscout.
+ *
+ * Nightscout makes the `identifier` of a new treatment from `device`, `date` and `eventType`.
+ * A bolus and its carbs from the bolus wizard have the same `date` and the same `eventType`
+ * ("Meal Bolus"). The bolus has no `device`. Without this value the carbs get the same
+ * `identifier` as the bolus. Nightscout then sees the carbs as a duplicate of the bolus and
+ * replaces the bolus, so the insulin is lost.
+ */
+const val NS_CARBS_DEVICE = "AAPS carbs"
+
 fun CA.toNSCarbs(): NSCarbs =
     NSCarbs(
+        device = NS_CARBS_DEVICE,
         eventType = if (amount < 12) EventType.CARBS_CORRECTION else EventType.MEAL_BOLUS,
         isValid = isValid,
         date = timestamp,
