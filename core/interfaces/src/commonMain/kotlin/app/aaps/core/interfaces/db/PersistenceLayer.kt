@@ -21,7 +21,6 @@ import app.aaps.core.data.model.TDD
 import app.aaps.core.data.model.TE
 import app.aaps.core.data.model.TT
 import app.aaps.core.data.model.UE
-import app.aaps.core.data.model.advancedFilteringSupported
 import app.aaps.core.data.pump.defs.PumpType
 import app.aaps.core.data.ue.Action
 import app.aaps.core.data.ue.Sources
@@ -520,11 +519,12 @@ interface PersistenceLayer {
     suspend fun getLastGlucoseValue(): GV?
 
     /**
-     * Check if the latest glucose value's sensor supports advanced filtering.
-     * Derived from [getLastGlucoseValue]'s [app.aaps.core.data.model.SourceSensor].
+     * Always true in this build, so "SMB always" and "SMB after carbs" work with every glucose source.
+     *
+     * The original rule checked the sensor of the latest glucose value with
+     * `SourceSensor.advancedFilteringSupported`. That rule is turned off here on purpose.
      */
-    suspend fun isAdvancedFilteringSupported(): Boolean =
-        getLastGlucoseValue()?.sourceSensor?.advancedFilteringSupported() ?: false
+    suspend fun isAdvancedFilteringSupported(): Boolean = true
 
     /**
      *  Get highest id in database
